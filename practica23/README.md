@@ -9,14 +9,14 @@
 
 **¿Qué diferencia hay entre un signal y un Observable?**
 
-Un signal siempre tiene un valor: se lee en cualquier momento con paréntesis (`valor()`), es síncrono y Angular sabe qué plantillas lo usan para repintarlas cuando cambia. Un Observable es un flujo de valores a lo largo del tiempo: no tiene un valor «actual» que se pueda leer, hay que suscribirse para recibirlos, puede emitir muchas veces, terminar o fallar, y permite operadores como `debounceTime` o `switchMap` para trabajar con el tiempo y con peticiones. Por eso el tubo de búsqueda se arma con Observables y al final se pasa a signal con `toSignal` para que la plantilla lo lea fácilmente.
+Un signal siempre tiene un valor guardado: lo lees cuando quieras y la pantalla se actualiza sola cuando cambia. Un Observable es más bien un flujo de cosas que van llegando con el tiempo letras tecleadas, respuestas del servidor. No guarda un valor, y tienes que suscribirte para recibirlas. Por eso toSignal sirve de puente: toma el flujo y lo convierte en un valor que la pantalla puede leer fácil.
 
 -Ejercicio 2
 
 **¿Qué problema evita `switchMap` y qué pasaría con `mergeMap`?**
 
-`switchMap` evita que una respuesta vieja pise a una nueva: cuando llega una búsqueda nueva, cancela la petición anterior que seguía pendiente (en la pestaña Red aparece como cancelada) y solo se queda con la última. Con `mergeMap` todas las peticiones seguirían vivas al mismo tiempo; si la de «yo» tarda más que la de «yoga», su respuesta llegaría después y la pantalla mostraría resultados de «yo» aunque la caja diga «yoga». Además se desperdician peticiones que ya no sirven.
+switchMap evita que una respuesta vieja se cuele y pise a la nueva. Cada vez que el usuario escribe algo nuevo, cancela la petición anterior y se queda solo con la última. Con mergeMap todas las peticiones siguen vivas al mismo tiempo. Si la de «yo» tarda más que la de «yoga», llega después y te pone en pantalla resultados de algo que el usuario ya no está buscando.
 
 **¿Qué pasa si se quita `catchError` y la API se apaga?**
 
-El error viajaría por el Observable y lo terminaría: el `BehaviorSubject` ya no volvería a buscar nada, porque un Observable que falla se cierra. La búsqueda quedaría muerta hasta recargar la página, y la pantalla se quedaría en «cargando» o sin avisar del problema. Con `catchError` dentro del `switchMap`, el error se convierte en un resultado más (con el mensaje de error), y el tubo exterior sigue vivo para la siguiente búsqueda.
+El error lo rompe y ya no se recompone. Aunque prendas la API otra vez, el buscador deja de responder, y recargar() tampoco sirve, porque como esta roto ya murió como por ejemplo cuando se rompe un tubo y no funciona. Con catchError el error se vuelve un resultado normal con su mensaje, la tubería sigue viva y la siguiente búsqueda sí funciona.
