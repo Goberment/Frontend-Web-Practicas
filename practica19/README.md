@@ -9,20 +9,15 @@
 
 **¿Qué archivo de Angular hace el papel de `main.tsx`, de `App.tsx` y de `vite.config.ts`?**
 
-- `main.tsx` corresponde a `src/main.ts`: arranca la aplicación con `bootstrapApplication(App, appConfig)`, igual que `createRoot(...).render(...)` en React.
-- `App.tsx` corresponde a `src/app/app.ts` junto con `app.html` y `app.css`: es el componente raíz (`App`, con el selector `app-root`), que se pinta en la etiqueta `<app-root>` de `src/index.html`.
-- `vite.config.ts` corresponde a `angular.json` (junto con `tsconfig.json`): ahí se configura cómo se compila, qué carpeta `public` se sirve, el servidor de desarrollo y el build. La configuración de la aplicación en sí (los proveedores) vive en `src/app/app.config.ts`.
+-main.tsx → src/main.ts. Es el que prende todo. Es lo primero que se ejecuta y le dice a Angular: "este es el componente principal, ponlo en la página". Igual que el main.tsx de React.
+-App.tsx → src/app/app.ts (con su app.html y su app.css). Es el componente principal, el que tiene todo adentro. En mi caso es el tablero con el resumen y las tarjetas.
+-vite.config.ts → angular.json. Es el archivo de configuración del proyecto: ahí se define cómo se arma y se sirve la app, qué estilos usa, dónde están las imágenes, etc. Hace el mismo trabajo que el vite.config.ts, nada más que con otro nombre.
 
 -Ejercicio 2
 
 **¿Por qué `clase()` lleva paréntesis y para qué sirve `track`?**
 
-`clase` es un `input.required()`, es decir, un signal: una función que guarda el valor. Los paréntesis la llaman y regresan el valor actual (`clase().nombre`). Sin ellos se tendría la función misma, no la clase. Además, al leerlo con paréntesis dentro del template, Angular sabe que ese template depende del signal y lo vuelve a pintar cuando cambia.
+clase es como una cajita donde Angular guarda la clase que le mandan. Los paréntesis son para abrir la cajita y sacar lo que hay adentro. Si los quitas, tendrías la cajita cerrada y no la clase. Además, con eso Angular se entera de dónde se usa el dato y, cuando cambia, solo actualiza esas partes
 
-`track` le dice a `@for` cómo identificar cada elemento (aquí `track clase.id`), igual que `key` en React. Con esa identidad, cuando la lista cambia Angular reutiliza los nodos del DOM de las clases que siguen, y solo crea o elimina los que cambiaron, en lugar de rehacer todo. El `track` es obligatorio: sin él el compilador marca error.
-
-
-- Evidencias
-
-Carpeta `evidencias`
+track sirve para que Angular distinga una tarjeta de otra (yo uso el id, que es distinto en cada clase). Así, cuando la lista cambia, no borra y vuelve a hacer todas las tarjetas, sino que reutiliza las que ya tenía. Es como ponerles una etiqueta con su nombre para no confundirlas. Es obligatorio: si no lo pones, Angular marca error.
 
