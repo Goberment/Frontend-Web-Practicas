@@ -7,29 +7,29 @@
 
  1. ¿Cuáles son los tres requisitos de una PWA y qué hace cada uno?
 
-- **Manifiesto (`manifest.webmanifest`):** es un JSON con el nombre, los íconos, los colores y la forma de abrir la app (`display: standalone`, `start_url`). Con él el navegador sabe cómo mostrar la app instalada: su nombre, su ícono, sin la barra del navegador y con qué color de arranque.
-- **Service worker (`sw.js`):** es un script que el navegador instala aparte de la página y que se pone en medio de cada petición. Guarda en caché los archivos de la app y decide si responde desde la red o desde lo guardado, lo que permite abrir la app sin internet.
-- **HTTPS:** es la conexión segura (o `localhost` mientras se desarrolla). El navegador solo registra service workers e instala PWAs en contextos seguros, porque un service worker intercepta todo el tráfico de la app y no debe poder ser manipulado.
+- Manifiesto (manifest.webmanifest): un archivo con el nombre de la app, sus íconos y sus colores. Con eso el navegador sabe cómo se llama y cómo se ve cuando se instala.
+- Service worker (sw.js): un script que vive aparte de la página y se mete en medio de cada petición. Guarda archivos en caché, y por eso la app puede abrir sin internet.
+- HTTPS: una conexión segura. Sin ella el navegador no   deja registrar el service worker, porque tiene mucho poder sobre las peticiones.
 
 Si falta uno de los tres, el navegador no ofrece instalar la app.
 
  2. ¿Qué archivos generó `vite-plugin-pwa` en `dist/` y para qué sirve cada uno?
 
-- **`manifest.webmanifest`:** el bloque `manifest` de `vite.config.ts` convertido en JSON. Es lo que lee el navegador para instalar la app.
-- **`sw.js`:** el service worker que escribió Workbox con la configuración de `workbox` (precache, `NetworkFirst` y `CacheFirst`).
-- **`workbox-xxxx.js`:** la librería Workbox de la que depende `sw.js` para el precache y las estrategias.
-- **`registerSW.js`:** hace el paso de registro, `navigator.serviceWorker.register('/sw.js')`.
-- **`index.html`:** el mismo de la app, ahora con `<link rel="manifest">` y el `<script src="/registerSW.js">`.
+- manifest.webmanifest: lo que escribimos en vite.config.ts, convertido a JSON.
+- sw.js: el service worker. Lo escribió Workbox con nuestra configuración de caché.
+- workbox-xxxx.js: la librería Workbox, que usa sw.js por dentro.
+- registerSW.js: el que le pide al navegador instalar el service worker.
+- index.html: ahora trae el enlace al manifiesto y el script de registerSW.js.
 
  3. ¿Por qué las clases usan `NetworkFirst` y las imágenes `CacheFirst`?
 
-Las clases son datos que cambian (los lugares disponibles suben y bajan con cada inscripción), por eso conviene pedirlas primero a la red para mostrar el dato más reciente y usar lo guardado solo si no hay conexión o la red tarda más de 4 segundos. Las imágenes casi nunca cambian, así que conviene responder primero desde lo guardado: carga más rápido, ahorra datos y funciona sin red; solo se va a la red la primera vez que se pide cada imagen.
+Las clases cambian seguido, por ejemplo los lugares disponibles. Por eso primero se le pregunta a la red, para tener lo más reciente, y solo si falla se usa lo guardado. Las imágenes casi nunca cambian, así que conviene sacarlas primero de la caché: carga más rápido y se gastan menos datos.
 
  4. ¿Por qué en `npm run dev` no hay service worker?
 
-Porque `vite-plugin-pwa` genera el service worker y el manifiesto durante el build, y el servidor de desarrollo no ejecuta ese paso. Además, un service worker guardaría archivos en caché y serviría versiones viejas mientras se programa, así que los cambios no se verían al guardar. Por eso la PWA se prueba con `npm run build` y `npm run preview`.
+Porque estorbaría mientras programo: guardaría versiones viejas en caché y no veria los cambios que hago. El service worker solo se genera al compilar, por eso la PWA se prueba con npm run build y npm run preview.
 
  5. ¿Qué diferencia hay entre una PWA y una aplicación híbrida?
 
-Una PWA es una página web que el navegador instala: se distribuye por una URL, se actualiza sola al desplegar una versión nueva, no pasa por tiendas de aplicaciones y solo accede a lo que el navegador permite (compartir, vibrar, caché). Una aplicación híbrida (Ionic, Cordova, Capacitor) empaqueta código web dentro de un contenedor nativo (WebView) que se compila como `.apk` o `.ipa`, se publica en una tienda y se instala desde ahí. Puede acceder a más funciones del dispositivo mediante plugins nativos, pero requiere compilar, publicar y actualizar por tienda.
+Una PWA es una página web con manifiesto y service worker que se instala desde el navegador: no pasa por tiendas de apps y usa solo lo que el navegador permite (compartir, vibrar...). Una app híbrida es una app real, empaquetada con tecnología web adentro por ejemplo con Capacitor o Ionic, que se instala desde la tienda y puede usar más funciones del teléfono, como contactos o cámara, con más control.
 
